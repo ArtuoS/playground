@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>SSE Chat</title>
+</head>
+<body>
+  <h2>Chat SSE</h2>
+
+  <div id="chat"></div>
+
+  <input id="msg" placeholder="Digite uma mensagem" />
+  <button onclick="send()">Enviar</button>
+
+  <script>
+    const id = generateUUID();
+    fetch("http://localhost:8080/connect?id=" + id);
+
+    const chat = document.getElementById("chat");
+    const es = new EventSource("http://localhost:8080/events/" + id);
+    es.onmessage = (e) => {
+      const p = document.createElement("p");
+      p.textContent = e.data;
+      chat.appendChild(p);
+    };
+
+    function generateUUID() {
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+            var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+            return v.toString(16);
+        });
+    }
+
+    function send() {
+      const input = document.getElementById("msg");
+      fetch("http://localhost:8080/send?id=" + id + "&msg=" + encodeURIComponent(input.value));
+      input.value = "";
+    }
+
+  </script>
+</body>
+</html>
